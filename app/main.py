@@ -64,27 +64,23 @@ def update_task(task_id: int, patch: TaskUpdate, db: Session = Depends(get_db)):
     db.refresh(task)
     return task
 
-# Эндпоинты для студентов
-
-class Student(BaseModel):
-    first_name: str
-    last_name: str
-    group: str
-    age: int
-
-@app.post("/students/", status_code=201)
-def create_student(student: Student):
-    STUDENTS.append(student)
-    return {"message": "Студент добавлен", "student": student}
-
-@app.get("/students/{student_name}")
-def get_student(student_name: str):
-    for student in STUDENTS:
-        if student.first_name.lower() == student_name.lower() or student.last_name.lower() == student_name.lower():
-            return student
-    raise HTTPException(status_code=404, detail="Студент не найден")
 def delete_task(task_id: int, db: Session = Depends(get_db)):
     task = get_task_by_id(task_id, db)
     db.delete(task)
     db.commit()
     return db.query(Task).all()
+
+# Со следующей строки добавляйте эндпоинты для students
+
+@app.post("/students/", status_code = 201)
+def create_student(payload: StudentCreate):
+    student = dict(**payload.model_dump())
+    STUDENTS.append(student)
+    return student
+
+@app.get("/students/{student_name}")
+def get_student_by_name(student_name: str):
+    for st in STUDENTS:
+        if st.first_name == student_name or st.last_name == student_name:
+            return st
+        raise HTTPException(status_code=404, detail="Студент не найден")
