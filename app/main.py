@@ -1,18 +1,16 @@
-from pydantic import BaseModel
-from app.schemas import TaskCreate, TaskUpdate
 from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.database import Base, engine, get_db
 from app.models import Task
 from app.schemas import TaskCreate, TaskOut, TaskUpdate, StudentCreate
 
+# FastAPI объект с настройками
 app = FastAPI(
     title="Task API",
     description="API для работы с задачами, написанное с FastAPI",
     version="0.2.0"
 )
 
-TASKS: list[dict] = []
 # Создаём таблицы при старте (для лабораторной; в реальном проекте — Alembic)
 Base.metadata.create_all(bind=engine)
 
@@ -21,8 +19,6 @@ STUDENTS: list[dict] = []
 @app.get("/")
 def root():
     return {"message": "Hello, WORLD!"}
-
-# --- Эндпоинты для задач (были изначально) ---
 
 @app.get("/tasks")
 def list_tasks(db: Session = Depends(get_db)):
@@ -64,6 +60,7 @@ def update_task(task_id: int, patch: TaskUpdate, db: Session = Depends(get_db)):
     db.refresh(task)
     return task
 
+@app.delete("/tasks/{task_id}")
 def delete_task(task_id: int, db: Session = Depends(get_db)):
     task = get_task_by_id(task_id, db)
     db.delete(task)
